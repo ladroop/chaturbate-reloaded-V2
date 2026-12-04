@@ -25,7 +25,7 @@
 // @description:ko  Chaturbate 새 디자인 • 채팅 참여 없이 캠 보기 • 썸네일에 메모 작성 • 다른 캠 사이트에서 활동하는 모델 보기 • 캠 녹화 • 실시간 썸네일 미리보기 • 프로필에 지역 및 더 많은 정보 추가 • 채팅 및 프로필 정리 • 상태 알림 • 미디어 저장 • 방송 중인 사람 보기 • 비디오 제어 • 방 차단/무시
 // @description:pt-PT Para o novo visual do Chaturbate • Veja a transmissão sem estar no chat • Escreva notas nas miniaturas • Veja modelos noutros sites de webcam • Gravação de webcam • Pré-visualizações ao vivo das miniaturas • Região e muito mais informações na bio • Limpeza do chat e da bio • Alerta de estado • Guardar media no disco • Veja quem está a transmitir • Controlos de vídeo • Banir/ignorar salas
 // @description:zh  Chaturbate 新界面 • 无需进入聊天室即可查看摄像头 • 在缩略图上添加备注 • 查看其他直播平台上的主播 • 摄像头录制 • 实时缩略图预览 • 个人简介中可显示地区等更多信息 • 清理聊天记录和个人简介 • 状态提醒 • 将媒体文件保存到磁盘 • 查看正在直播的主播 • 视频控制 • 屏蔽/忽略房间
-// @version        1.1.0
+// @version        1.1.2
 // @namespace      chaturbate_goes_Ladroop
 // @match          https://*chaturbate.com/*
 // @match          https://*.chaturbate.com/*
@@ -376,11 +376,15 @@
     }
 
     function modsidebar(){
-        if (document.getElementById("SidebarNavButton__following")){
-            document.getElementById("SidebarNavButton__following").style.cursor="pointer";
-            document.getElementById("SidebarNavButton__following").addEventListener("click",function(){
-                if (roomname != "followed-cams"){return;}
-                document.location.reload();
+        if (document.getElementById("sidebar-following-section-view-more")){
+            document.getElementById("sidebar-following-section-view-more").addEventListener("click",function(){
+                    setTimeout(function(){
+                    if(document.getElementsByClassName("FollowingPanel__header-view-all-btn").length>0){
+                        if (roomname != "followed-cams"){return;}
+                        document.getElementsByClassName("FollowingPanel__header-view-all-btn")[0].addEventListener("click",function(){
+                            document.location.href=domain+"followed-cams";
+                        });
+                    }},200)
             });
         }
     }
@@ -1083,10 +1087,11 @@
             ".zoom .MoreRoomsLikeThis__grid {margin-left:17px}"+
             ".MoreRooms{overflow:visible !important}"+
             ".RoomCardGrid {overflow:visible}"+
-            ".RoomCardGrid{--room-card-grid-column-width: 200px}"+
-            ".bigThumb .RoomCardGrid{--room-card-grid-column-width: 302px}"+
+            ".RoomCardGrid{--room-card-grid-column-width: 200px !important}"+
+            ".bigThumb .RoomCardGrid{--room-card-grid-column-width: 302px !important}"+
             ".HomepagePaginatedRoomlist__searchResultsGrid{--room-card-grid-column-width: 200px !important}"+
             ".bigThumb .HomepagePaginatedRoomlist__searchResultsGrid{--room-card-grid-column-width: 302px !important}"+
+            ".bigThumb .FollowingPanel{width: 345px !important}"+
             ".FYPViewAll__header{z-index:25;}"+
             ".RoomCard{border-radius:var(--spacing-md) !important;z-index:0;transition: .7s}"+
             ".content{overflow: visible; !important}"+
@@ -1097,6 +1102,9 @@
             ".zoom:not(.nozoom) .homepageFilterPanel:not(.inactive) {margin-left:-24px}"+
             ".zoom:not(.nozoom):not(.bigThumb) .RoomCard:hover {transform: scale(1.37);z-index:20}"+
             ".zoom:not(.nozoom).bigThumb .RoomCard:hover {transform: scale(1.23);z-index:20}"+
+            ".FollowingPanel .RoomCard:hover {transform: scale(1) !important}"+
+            ".FollowingPanel__recommended_section {display:none !important}"+
+            ".FollowingPanel__divider {display:none !important}"+
             ".V2UShidden_pill {color:#0000FF !important}"+
             ".darkMode .V2UShidden_pill {color:#5555FF !important}"+
             ".hidemt dd .sub_category:nth-of-type(3){display:none !important}"+
