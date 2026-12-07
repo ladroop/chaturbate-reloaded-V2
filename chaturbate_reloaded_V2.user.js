@@ -25,7 +25,7 @@
 // @description:ko  Chaturbate 새 디자인 • 채팅 참여 없이 캠 보기 • 썸네일에 메모 작성 • 다른 캠 사이트에서 활동하는 모델 보기 • 캠 녹화 • 실시간 썸네일 미리보기 • 프로필에 지역 및 더 많은 정보 추가 • 채팅 및 프로필 정리 • 상태 알림 • 미디어 저장 • 방송 중인 사람 보기 • 비디오 제어 • 방 차단/무시
 // @description:pt-PT Para o novo visual do Chaturbate • Veja a transmissão sem estar no chat • Escreva notas nas miniaturas • Veja modelos noutros sites de webcam • Gravação de webcam • Pré-visualizações ao vivo das miniaturas • Região e muito mais informações na bio • Limpeza do chat e da bio • Alerta de estado • Guardar media no disco • Veja quem está a transmitir • Controlos de vídeo • Banir/ignorar salas
 // @description:zh  Chaturbate 新界面 • 无需进入聊天室即可查看摄像头 • 在缩略图上添加备注 • 查看其他直播平台上的主播 • 摄像头录制 • 实时缩略图预览 • 个人简介中可显示地区等更多信息 • 清理聊天记录和个人简介 • 状态提醒 • 将媒体文件保存到磁盘 • 查看正在直播的主播 • 视频控制 • 屏蔽/忽略房间
-// @version        1.1.2
+// @version        1.1.3
 // @namespace      chaturbate_goes_Ladroop
 // @match          https://*chaturbate.com/*
 // @match          https://*.chaturbate.com/*
@@ -152,6 +152,7 @@
     var pageobserverConfig ={attributes : true, attributeFilter : ['class'] };
     var thumbobserver1=new MutationObserver(addevent2);
     var thumbobserverConfig={subtree:true,childList:true, attributeFilter : ['alt']};
+    var sidethumbobserver=new MutationObserver(sideevent);
     var ctitle=document.title;
     var opennote="";
     var data="";
@@ -378,13 +379,25 @@
     function modsidebar(){
         if (document.getElementById("sidebar-following-section-view-more")){
             document.getElementById("sidebar-following-section-view-more").addEventListener("click",function(){
-                    setTimeout(function(){
+                 setTimeout(function(){
+                    sideevent();
                     if(document.getElementsByClassName("FollowingPanel__header-view-all-btn").length>0){
-                        if (roomname != "followed-cams"){return;}
-                        document.getElementsByClassName("FollowingPanel__header-view-all-btn")[0].addEventListener("click",function(){
+                        document.getElementsByClassName("FollowingPanel__header-view-all-btn")[0].addEventListener("click",function(event){
+                            if ((pageType=="profile")||(pageType=="ppage")){
+                                event.stopPropagation();
+                                event.preventDefault();
+                                var target="_self";
+                                if (!localStorage.getItem("newtabon")){
+                                    target="_blank";
+                                }
+                                openInNewTab(domain+"followed-cams", target);
+                                return;
+                            }
+                            if (roomname != "followed-cams"){return;}
                             document.location.href=domain+"followed-cams";
                         });
-                    }},200)
+                    }
+                 },200);
             });
         }
     }
@@ -1160,6 +1173,43 @@
             disableclass[n].classList.remove("Checkbox__disabled");
         }
         document.getElementsByClassName("homepageFilterPanel")[0].addEventListener("click",searchenable);
+    }
+
+    function sideevent(){
+        sidethumbobserver.disconnect();
+        var sidethumbs = document.getElementById("following-panel").getElementsByClassName("RoomCard");
+        if (sidethumbs.length !=0){
+            for (n=0; n<sidethumbs.length; n++){
+                if(!sidethumbs[n].getAttribute("scriptName")){
+                    sidethumbs[n].setAttribute("scriptName", "followedslut");
+                    sidethumbs[n].title="Open the bio.";
+                    var sidethumbname=sidethumbs[n].querySelector('[data-testid="room-card-image-anchor"]').getAttribute("data-room");
+                    sidethumbs[n].querySelector('[data-testid="room-card-image-anchor"]').addEventListener("mouseenter", moveimg);
+                    sidethumbs[n].querySelector('[data-testid="room-card-image-anchor"]').addEventListener("mouseleave", moveimgstop);
+                    sidethumbs[n].name=domain+"p/"+username+"/?tab=bio&model="+sidethumbname;
+                    sidethumbs[n].addEventListener("click", function(event){
+                       event.stopPropagation();
+                       event.preventDefault();
+                        var target="_self";
+                        if (!localStorage.getItem("newtabon")){
+                            target="_blank";
+                        }
+                        openInNewTab(this.name, target);
+                    });
+                    sidethumbs[n].querySelector('[data-testid="room-card-image"]').title="Open the cam page.";
+                    sidethumbs[n].querySelector('[data-testid="room-card-image"]').addEventListener("click", function(event){
+                        event.stopPropagation();
+                        event.preventDefault();
+                        var target="_self";
+                        if (!localStorage.getItem("newtabon")){
+                            target="_blank";
+                        }
+                        openInNewTab(domain+this.getAttribute("alt"), target);
+                    });
+                }
+            }
+        }
+        sidethumbobserver.observe(document.getElementById("following-panel"),{subtree:true,childList:true, attributeFilter : ['scriptName']});
     }
 
     function addevent2(){
@@ -4082,7 +4132,7 @@ But it's just not nice to copy the idea's.
                             wprof("Given location:",data[n].location);
                             if (data[n].country !=""){
                                 if (document.getElementById("flaginfo").innerHTML!=data[n].country){
-                                    wprof("Nationality:",data[n].country);
+                                    wprof("Nationality:",data[n].country+' <span class="fi fi-'+data[n].country.toLowerCase()+'"></span>');
                                 }
                             }
                             wprof("Room topic:","<div style='width:450px;height:auto'>"+data[n].room_subject+"</div>");
@@ -4346,7 +4396,7 @@ But it's just not nice to copy the idea's.
                  if (regioarray.indexOf(roomname)!=-1){
                     document.getElementById("regioninfo").innerHTML=niceregion[i];
                     if (regioarray[regioarray.indexOf(roomname)+1].length==2){
-                        document.getElementById("flaginfo").innerHTML=regioarray[regioarray.indexOf(roomname)+1];
+                        document.getElementById("flaginfo").innerHTML=regioarray[regioarray.indexOf(roomname)+1]+' <span class="fi fi-'+regioarray[regioarray.indexOf(roomname)+1].toLowerCase()+'"></span>';
                      }else{
                         document.getElementById("flaginfo").parentNode.parentNode.style.display="none";
                     }
